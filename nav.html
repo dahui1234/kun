@@ -4,101 +4,257 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>导航页</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔖</text></svg>" />
   <style>
+    /* ===== Reset & Base ===== */
     * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #f0f2f5;
+      --surface: #fff;
+      --text: #333;
+      --text-secondary: #777;
+      --heading-color: #555;
+      --accent: #4a90d9;
+      --shadow: rgba(0,0,0,0.06);
+      --shadow-hover: rgba(0,0,0,0.12);
+      --header-from: #1a1a2e;
+      --header-to: #16213e;
+      --footer-text: #999;
+      --search-bg: #fff;
+      --search-border: #ddd;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121218;
+        --surface: #1e1e2a;
+        --text: #e0e0e0;
+        --text-secondary: #999;
+        --heading-color: #aaa;
+        --accent: #6ab0f3;
+        --shadow: rgba(0,0,0,0.3);
+        --shadow-hover: rgba(0,0,0,0.5);
+        --header-from: #0d0d1a;
+        --header-to: #1a1a30;
+        --footer-text: #666;
+        --search-bg: #1e1e2a;
+        --search-border: #333;
+      }
+
+      .card { color: #e0e0e0; }
+      .card .desc { color: #999; }
+    }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background: #f0f2f5;
-      color: #333;
+      background: var(--bg);
+      color: var(--text);
       min-height: 100vh;
+      transition: background 0.3s, color 0.3s;
     }
 
+    /* ===== Header ===== */
     header {
-      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      background: linear-gradient(135deg, var(--header-from), var(--header-to));
       color: #fff;
-      padding: 40px 20px;
+      padding: 48px 20px 36px;
       text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 30% 40%, rgba(255,255,255,0.04) 0%, transparent 50%);
+      pointer-events: none;
     }
 
     header h1 {
       font-size: 2rem;
-      font-weight: 600;
+      font-weight: 700;
       margin-bottom: 8px;
+      letter-spacing: 1px;
     }
 
     header p {
       font-size: 1rem;
-      opacity: 0.85;
+      opacity: 0.8;
     }
 
+    /* ===== Search ===== */
+    .search-wrap {
+      max-width: 480px;
+      margin: -24px auto 0;
+      padding: 0 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 14px 18px 14px 44px;
+      border: 1px solid var(--search-border);
+      border-radius: 12px;
+      background: var(--search-bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      transition: box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent);
+      box-shadow: 0 4px 20px rgba(74,144,217,0.2);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 36px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.1rem;
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    /* ===== Container ===== */
     .container {
       max-width: 1100px;
-      margin: 0 auto;
-      padding: 30px 20px;
+      margin: 36px auto 0;
+      padding: 0 20px 40px;
     }
 
+    .empty-tip {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-secondary);
+      display: none;
+    }
+
+    .empty-tip.visible { display: block; }
+
+    /* ===== Category ===== */
     .category {
       margin-bottom: 36px;
     }
 
-    .category h2 {
-      font-size: 1.25rem;
-      color: #555;
-      border-left: 4px solid #4a90d9;
-      padding-left: 12px;
+    .category-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       margin-bottom: 16px;
+      cursor: pointer;
+      user-select: none;
     }
 
+    .category-header h2 {
+      font-size: 1.15rem;
+      color: var(--heading-color);
+      border-left: 4px solid var(--accent);
+      padding-left: 12px;
+      flex: 1;
+    }
+
+    .collapse-btn {
+      background: none;
+      border: none;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+      transition: transform 0.2s;
+    }
+
+    .collapse-btn.collapsed {
+      transform: rotate(-90deg);
+    }
+
+    .category.collapsed .card-grid {
+      display: none;
+    }
+
+    .category-count {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      background: var(--bg);
+      padding: 1px 10px;
+      border-radius: 10px;
+      margin-left: 8px;
+    }
+
+    /* ===== Card Grid ===== */
     .card-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
     }
 
     .card {
-      background: #fff;
+      background: var(--surface);
       border-radius: 10px;
-      padding: 18px 16px;
+      padding: 18px 14px;
       text-decoration: none;
-      color: #333;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      transition: transform 0.15s, box-shadow 0.15s;
+      color: var(--text);
+      box-shadow: 0 2px 8px var(--shadow);
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
       display: flex;
       flex-direction: column;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .card { transition: none; }
+      border: 1px solid transparent;
     }
 
     .card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px var(--shadow-hover);
+      border-color: var(--accent);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card, .collapse-btn, header::after { transition: none; }
+      .card:hover { transform: none; }
+      .collapse-btn.collapsed { transform: none; }
     }
 
     .card .icon {
-      font-size: 1.6rem;
+      font-size: 1.5rem;
       margin-bottom: 8px;
     }
 
     .card .name {
       font-weight: 600;
-      font-size: 1rem;
+      font-size: 0.95rem;
     }
 
     .card .desc {
-      font-size: 0.85rem;
-      color: #777;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
       margin-top: 4px;
       line-height: 1.4;
     }
 
+    .card.hidden { display: none; }
+
+    /* ===== Footer ===== */
     footer {
       text-align: center;
       padding: 24px 20px;
-      color: #999;
-      font-size: 0.85rem;
+      color: var(--footer-text);
+      font-size: 0.8rem;
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 600px) {
+      header h1 { font-size: 1.5rem; }
+      header { padding: 36px 16px 28px; }
+      .card-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+      .search-wrap { margin-top: -20px; }
     }
   </style>
 </head>
@@ -109,13 +265,21 @@
   <p>常用工具与资源合集</p>
 </header>
 
-<div class="container">
+<div class="search-wrap">
+  <span class="search-icon">🔍</span>
+  <input class="search-box" type="text" id="searchInput" placeholder="搜索链接…" autocomplete="off" />
+</div>
+
+<div class="container" id="app">
 
   <!-- 搜索引擎 -->
-  <div class="category">
-    <h2>🔍 搜索引擎</h2>
+  <div class="category" data-category="search">
+    <div class="category-header">
+      <h2>🔍 搜索引擎 <span class="category-count">3</span></h2>
+      <button class="collapse-btn" title="折叠">▼</button>
+    </div>
     <div class="card-grid">
-      <a class="card" href="https://www.google.com" target="_blank" rel="noopener">
+      <a class="card" href="https://www.google.com/webhp" target="_blank" rel="noopener">
         <span class="icon">🔎</span>
         <span class="name">Google</span>
         <span class="desc">全球搜索</span>
@@ -134,9 +298,17 @@
   </div>
 
   <!-- 开发工具 -->
-  <div class="category">
-    <h2>🛠️ 开发工具</h2>
+  <div class="category" data-category="dev">
+    <div class="category-header">
+      <h2>🛠️ 开发工具 <span class="category-count">4</span></h2>
+      <button class="collapse-btn" title="折叠">▼</button>
+    </div>
     <div class="card-grid">
+      <a class="card" href="https://github.com/dahui1234/kun" target="_blank" rel="noopener">
+        <span class="icon">📦</span>
+        <span class="name">我的仓库</span>
+        <span class="desc">kun 导航项目</span>
+      </a>
       <a class="card" href="https://github.com" target="_blank" rel="noopener">
         <span class="icon">🐙</span>
         <span class="name">GitHub</span>
@@ -150,7 +322,7 @@
       <a class="card" href="https://www.npmjs.com" target="_blank" rel="noopener">
         <span class="icon">📦</span>
         <span class="name">npm</span>
-        <span class="desc">JavaScript 包管理</span>
+        <span class="desc">JS 包管理</span>
       </a>
       <a class="card" href="https://developer.mozilla.org/zh-CN/" target="_blank" rel="noopener">
         <span class="icon">📄</span>
@@ -161,8 +333,11 @@
   </div>
 
   <!-- AI / 效率 -->
-  <div class="category">
-    <h2>🤖 AI & 效率</h2>
+  <div class="category" data-category="ai">
+    <div class="category-header">
+      <h2>🤖 AI & 效率 <span class="category-count">3</span></h2>
+      <button class="collapse-btn" title="折叠">▼</button>
+    </div>
     <div class="card-grid">
       <a class="card" href="https://chat.openai.com" target="_blank" rel="noopener">
         <span class="icon">🧠</span>
@@ -183,8 +358,11 @@
   </div>
 
   <!-- 设计资源 -->
-  <div class="category">
-    <h2>🎨 设计资源</h2>
+  <div class="category" data-category="design">
+    <div class="category-header">
+      <h2>🎨 设计资源 <span class="category-count">3</span></h2>
+      <button class="collapse-btn" title="折叠">▼</button>
+    </div>
     <div class="card-grid">
       <a class="card" href="https://unsplash.com" target="_blank" rel="noopener">
         <span class="icon">📷</span>
@@ -205,13 +383,16 @@
   </div>
 
   <!-- 常用工具 -->
-  <div class="category">
-    <h2>⚡ 常用工具</h2>
+  <div class="category" data-category="tools">
+    <div class="category-header">
+      <h2>⚡ 常用工具 <span class="category-count">4</span></h2>
+      <button class="collapse-btn" title="折叠">▼</button>
+    </div>
     <div class="card-grid">
       <a class="card" href="https://tool.lu" target="_blank" rel="noopener">
         <span class="icon">🧰</span>
         <span class="name">在线工具</span>
-        <span class="desc">JSON、编码、时间戳等</span>
+        <span class="desc">JSON、编码、时间戳</span>
       </a>
       <a class="card" href="https://www.json.cn" target="_blank" rel="noopener">
         <span class="icon">📋</span>
@@ -231,11 +412,66 @@
     </div>
   </div>
 
+  <div class="empty-tip" id="emptyTip">
+    😕 没有找到匹配的链接
+  </div>
+
 </div>
 
 <footer>
-  导航页 · 可自由增删分类与链接
+  导航页 · 点击分类标题可折叠 · 自动适配深色模式
 </footer>
+
+<script>
+  // ===== 搜索过滤 =====
+  const searchInput = document.getElementById('searchInput');
+  const cards = document.querySelectorAll('.card');
+  const categories = document.querySelectorAll('.category');
+  const emptyTip = document.getElementById('emptyTip');
+
+  searchInput.addEventListener('input', function () {
+    const q = this.value.trim().toLowerCase();
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+      const match = !q ||
+        card.querySelector('.name').textContent.toLowerCase().includes(q) ||
+        card.querySelector('.desc').textContent.toLowerCase().includes(q);
+      card.classList.toggle('hidden', !match);
+      if (match) visibleCount++;
+    });
+
+    // 隐藏/显示空分类
+    categories.forEach(cat => {
+      const visible = cat.querySelectorAll('.card:not(.hidden)').length > 0;
+      cat.style.display = visible ? '' : 'none';
+    });
+
+    emptyTip.classList.toggle('visible', visibleCount === 0);
+  });
+
+  // ===== 折叠分类 =====
+  document.querySelectorAll('.category-header').forEach(header => {
+    header.addEventListener('click', function (e) {
+      // 点击按钮自身不触发展开/折叠（按钮已用 .collapse-btn 隔离）
+      if (e.target.closest('.collapse-btn')) return;
+      const cat = this.closest('.category');
+      cat.classList.toggle('collapsed');
+      const btn = cat.querySelector('.collapse-btn');
+      btn.classList.toggle('collapsed');
+    });
+  });
+
+  // ===== 折叠按钮独立触发 =====
+  document.querySelectorAll('.collapse-btn').forEach(btn => {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      const cat = this.closest('.category');
+      cat.classList.toggle('collapsed');
+      this.classList.toggle('collapsed');
+    });
+  });
+</script>
 
 </body>
 </html>
